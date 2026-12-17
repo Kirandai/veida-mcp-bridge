@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index, follow" />
+  <title>Veida AI MCP Bridge — Stdio to Streamable HTTP JSON-RPC Studio</title>
+  <meta name="description" content="Unlimited free AI image generator. Sign in with Google to make pictures and edit your own photos on Veida AI Image v1 with no limit and no card. Interactive JSON-RPC 2.0 MCP config and payload builder for https://veida.ai/api/mcp." />
+  <link rel="canonical" href="https://kirandai.github.io/veida-mcp-bridge/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "veida-mcp-bridge",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Linux, Windows",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://kirandai.github.io/veida-mcp-bridge/",
+    "codeRepository": "https://github.com/Kirandai/veida-mcp-bridge",
+    "description": "Zero-dependency stdio-to-Streamable-HTTP MCP server bridge targeting Veida AI image generation and photo editing at https://veida.ai/api/mcp.",
+    "isBasedOn": "https://veida.ai/"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --panel: #121620;
+      --panel-2: #181e2c;
+      --border: #263044;
+      --text: #e8edf7;
+      --muted: #9aa7bf;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #13213c 0%, var(--bg) 50%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 64px; }
+    header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+    .badge {
+      display: inline-block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+    .lead { color: var(--muted); max-width: 78ch; margin: 0 0 16px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06101d; border: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 24px 0; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+    select, input, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 14px;
+    }
+    pre {
+      background: #07090e; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; color: #dbeafe;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .status { font-size: 13px; color: var(--ok); margin-left: 8px; }
+    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    ul.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 18px; padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">MCP Protocol 2024-11-05 · Zero Dependencies · MIT</span>
+      <h1>Veida AI Stdio ↔ Streamable HTTP MCP Bridge</h1>
+      <p class="lead">
+        Unlimited free AI image generator. Sign in with Google to make pictures and edit your own photos on Veida AI Image v1 with no limit and no card.
+        Connect Claude Desktop, Cursor, Windsurf, and custom CLI agents to <a href="https://veida.ai/">Veida AI</a> over JSON-RPC 2.0.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://veida.ai/">Veida AI</a>
+        <a class="btn" href="https://github.com/Kirandai/veida-mcp-bridge">GitHub Repository</a>
+        <a class="btn" href="https://veida.ai/mcp">https://veida.ai/mcp</a>
+        <a class="btn" href="https://veida.ai/llms.txt">https://veida.ai/llms.txt</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>1. Interactive JSON-RPC 2.0 Payload Builder</h2>
+        <label for="toolSelect">Select Hosted MCP Tool</label>
+        <select id="toolSelect">
+          <option value="list_veida_models">list_veida_models — List public image models</option>
+          <option value="find_veida_tool">find_veida_tool — Search photo effects & recipes</option>
+          <option value="generate_veida_image" selected>generate_veida_image — Generate or edit an image</option>
+          <option value="check_veida_generation">check_veida_generation — Poll async task_id</option>
+        </select>
+
+        <div id="dynamicFields">
+          <label for="promptInput">Prompt / Query / Task ID</label>
+          <textarea id="promptInput" rows="3">Swiss modernist coffee festival poster with clean readable typography and cream paper grain</textarea>
+          <label for="modelInput">Model Slug (optional)</label>
+          <select id="modelInput">
+            <option value="veida-image-v1">veida-image-v1 (Free 1K default)</option>
+            <option value="gpt-image-2-5">gpt-image-2-5</option>
+            <option value="gpt-image-2-6">gpt-image-2-6</option>
+            <option value="nano-banana-3">nano-banana-3</option>
+            <option value="nano-banana-pro">nano-banana-pro</option>
+            <option value="seedream-5-5">seedream-5-5</option>
+          </select>
+          <label for="aspectInput">Aspect Ratio</label>
+          <select id="aspectInput">
+            <option value="2:3">2:3 (Poster)</option>
+            <option value="1:1">1:1 (Square)</option>
+            <option value="16:9">16:9 (Widescreen)</option>
+            <option value="4:5">4:5 (Portrait)</option>
+            <option value="auto">auto (Keep source photo framing)</option>
+          </select>
+        </div>
+
+        <pre id="rpcPreview"></pre>
+        <button class="btn" id="copyRpc" type="button">Copy JSON-RPC Payload</button>
+        <span class="status" id="rpcStatus"></span>
+      </div>
+
+      <div class="card">
+        <h2>2. MCP Client Config Generator</h2>
+        <label for="clientSelect">Target MCP Host</label>
+        <select id="clientSelect">
+          <option value="claude-desktop">Claude Desktop (stdio bridge)</option>
+          <option value="cursor">Cursor (.cursor/mcp.json)</option>
+          <option value="claude-code">Claude Code (native Streamable HTTP)</option>
+        </select>
+        <label for="binPath">Local Path to bin/veida-mcp-bridge.mjs</label>
+        <input id="binPath" type="text" value="/usr/local/lib/veida-mcp-bridge/bin/veida-mcp-bridge.mjs" />
+        <pre id="cfgPreview"></pre>
+        <button class="btn" id="copyCfg" type="button">Copy Client Config</button>
+        <span class="status" id="cfgStatus"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Live Tools Schema at https://veida.ai/api/mcp</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tool Name</th>
+            <th>Role</th>
+            <th>Inputs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>list_veida_models</code></td>
+            <td>List all public image models with slugs, supported scenes, resolutions (1K/2K/4K), and plan coverage.</td>
+            <td><code>scene</code> (<code>text-to-image</code> | <code>image-to-image</code>)</td>
+          </tr>
+          <tr>
+            <td><code>find_veida_tool</code></td>
+            <td>Search Veida AI photo effects and specialized image tool recipes.</td>
+            <td><code>query</code></td>
+          </tr>
+          <tr>
+            <td><code>generate_veida_image</code></td>
+            <td>Generate a new picture from text or edit up to 4 public <code>https://</code> photos.</td>
+            <td><code>prompt</code>, <code>model</code>, <code>resolution</code>, <code>tool</code>, <code>image_urls</code>, <code>aspect_ratio</code></td>
+          </tr>
+          <tr>
+            <td><code>check_veida_generation</code></td>
+            <td>Check completion status for an async generation <code>task_id</code>.</td>
+            <td><code>task_id</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <h2>Official Veida AI Endpoints & Companion Open Assets</h2>
+      <ul class="links">
+        <li>Homepage: <a href="https://veida.ai/">Veida AI</a></li>
+        <li>Image Workspace: <a href="https://veida.ai/image">https://veida.ai/image</a></li>
+        <li>Hosted MCP Endpoint: <a href="https://veida.ai/api/mcp">https://veida.ai/api/mcp</a></li>
+        <li>MCP Documentation: <a href="https://veida.ai/mcp">https://veida.ai/mcp</a></li>
+        <li>Agent Spec: <a href="https://veida.ai/llms.txt">https://veida.ai/llms.txt</a></li>
+        <li>Plans & Pricing: <a href="https://veida.ai/pricing">https://veida.ai/pricing</a></li>
+        <li>Photo Edit MCP Kit: <a href="https://kirandai.github.io/veida-photo-edit-mcp/">https://kirandai.github.io/veida-photo-edit-mcp/</a></li>
+        <li>Poster & Character Kit: <a href="https://kirandai.github.io/veida-poster-character-kit/">https://kirandai.github.io/veida-poster-character-kit/</a></li>
+        <li>French HTML5 Workbench: <a href="https://botbin.io/veida-fr-image-workbench/">https://botbin.io/veida-fr-image-workbench/</a></li>
+        <li>ProtoPedia Overview: <a href="https://protopedia.net/prototype/11087">https://protopedia.net/prototype/11087</a></li>
+      </ul>
+    </footer>
+  </div>
+
+  <script>
+    const toolSelect = document.getElementById('toolSelect');
+    const promptInput = document.getElementById('promptInput');
+    const modelInput = document.getElementById('modelInput');
+    const aspectInput = document.getElementById('aspectInput');
+    const rpcPreview = document.getElementById('rpcPreview');
+    const clientSelect = document.getElementById('clientSelect');
+    const binPath = document.getElementById('binPath');
+    const cfgPreview = document.getElementById('cfgPreview');
+
+    function renderRpc() {
+      const tool = toolSelect.value;
+      const val = promptInput.value.trim();
+      let args = {};
+      if (tool === 'list_veida_models') {
+        args = { scene: 'text-to-image' };
+      } else if (tool === 'find_veida_tool') {
+        args = { query: val || 'remove person from photo' };
+      } else if (tool === 'check_veida_generation') {
+        args = { task_id: val || 'task_example_id' };
+      } else {
+        args = {
+          prompt: val || 'Clean architectural poster with crisp typography',
+          model: modelInput.value,
+          aspect_ratio: aspectInput.value
+        };
+      }
+      rpcPreview.textContent = JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: tool, arguments: args }
+      }, null, 2);
+    }
+
+    function renderCfg() {
+      const target = clientSelect.value;
+      const p = binPath.value.trim() || '/path/to/veida-mcp-bridge/bin/veida-mcp-bridge.mjs';
+      if (target === 'claude-code') {
+        cfgPreview.textContent = 'claude mcp add --transport http veida https://veida.ai/api/mcp';
+      } else {
+        cfgPreview.textContent = JSON.stringify({
+          mcpServers: {
+            veida: {
+              command: 'node',
+              args: [p],
+              env: { VEIDA_MCP_URL: 'https://veida.ai/api/mcp' }
+            }
+          }
+        }, null, 2);
+      }
+    }
+
+    [toolSelect, promptInput, modelInput, aspectInput].forEach((el) => el.addEventListener('input', renderRpc));
+    [clientSelect, binPath].forEach((el) => el.addEventListener('input', renderCfg));
+
+    document.getElementById('copyRpc').addEventListener('click', () => {
+      navigator.clipboard?.writeText(rpcPreview.textContent);
+      document.getElementById('rpcStatus').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('rpcStatus').textContent = ''; }, 1800);
+    });
+    document.getElementById('copyCfg').addEventListener('click', () => {
+      navigator.clipboard?.writeText(cfgPreview.textContent);
+      document.getElementById('cfgStatus').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('cfgStatus').textContent = ''; }, 1800);
+    });
+
+    renderRpc();
+    renderCfg();
+  </script>
+</body>
+</html>

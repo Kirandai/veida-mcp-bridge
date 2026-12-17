@@ -1,0 +1,35 @@
+{
+  "name": "veida-mcp-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency stdio-to-Streamable-HTTP MCP server bridge for Veida AI image generation and photo editing (https://veida.ai/api/mcp).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "veida-mcp-bridge": "./bin/veida-mcp-bridge.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/veida-mcp-bridge.mjs",
+    "check": "node ./bin/veida-mcp-bridge.mjs --check",
+    "test": "node --test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "stdio",
+    "streamable-http",
+    "ai-image-generator",
+    "photo-editing",
+    "veida-ai"
+  ],
+  "homepage": "https://kirandai.github.io/veida-mcp-bridge/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kirandai/veida-mcp-bridge.git"
+  }
+}
